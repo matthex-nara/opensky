@@ -93,6 +93,38 @@ test("only named, in-bounds controls are eligible and native identities stay pri
     assert.equal(cleanName(s), "");
   assert.equal(cleanName("  검색  "), "검색");
 });
+test("hints include foreground window bounds without private identifiers", () => {
+  const list = controlMap(view(button), bounds);
+  const hint = hints(list, new Map(), {
+    activeWindow: { x: 100.4, y: 50.6, w: 400, h: 300 },
+  });
+  assert.match(
+    hint,
+    /Foreground window bounds \[x, y, width, height\] from 0 to 1000: \[100,51,400,300\]/,
+  );
+  assert.match(hint, /\["button","Search",500,500,"c[0-9a-f]{12}-1"\]/);
+  assert.doesNotMatch(hint, /private-window|local-only-id/);
+  assert.match(
+    hints([], new Map(), { activeWindow: { x: 0, y: 0, w: 1000, h: 1000 } }),
+    /\[0,0,1000,1000\]/,
+  );
+  assert.equal(hints([]), "");
+});
+
+test("observe shares the focused window bounds with the hint", async () => {
+  const { guard } = setup();
+  guard.access.focus = () => ({
+    window: "private-window",
+    frame: { x: 300, y: 100, width: 600, height: 400 },
+    field: null,
+  });
+  guard.saw("before");
+  const hint = await guard.observe("before", true);
+  assert.match(hint, /Foreground window bounds .* \[250,125,500,500\]/);
+  assert.match(hint, /\["button","Search",500,500,"c[0-9a-f]{12}-1"\]/);
+  assert.doesNotMatch(hint, /private-window|local-only-id/);
+});
+
 test("sharing is explicit, and changing a custom destination revokes it", () => {
   const prefs = {
     provider: "custom",

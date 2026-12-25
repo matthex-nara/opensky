@@ -527,6 +527,8 @@ Type `open browser https://example.org/` to open a site in its own window. Type 
 
 Your AI needs to see the screen to help with it. Opensky takes a picture of the shared screen when you ask for something and another after each batch of steps. Pictures are reduced to at most 1,440 pixels on the longest side.
 
+For connections that use the Chat Completions format, Opensky draws a faint 0–1000 coordinate grid with labels along the top and left edges on each full-screen picture and close-up sent to the AI. It is drawn from the same capture on your computer; no extra picture is taken.
+
 On Windows, a shared monitor can still show an earlier video frame just after a scroll. If Gemini Live saw rapid updates while listening, the first picture for a request can wait for two more video frames or 120 ms, whichever comes first. If the screen stays still, Opensky draws the current picture when the wait ends.
 
 On GNOME with Wayland, the latest picture can still show Opensky’s bar just after it hides. Opensky waits until the bar has gone from that spot, for up to 0.4 seconds. Otherwise its own bar could look like a change on your screen and pause the request.
@@ -593,7 +595,7 @@ On Windows, a button or link can briefly redraw during a typed or spoken request
 
 Some Windows buttons can only be clicked with a mouse. When Windows identifies one of these buttons and no direct press was sent, Opensky can click once after checking the foreground window, button and picture again.
 
-With **Share button names** on, your AI can pick a control directly from the current picture’s list. Opensky checks the same control in the same window and asks as usual. If a button chosen this way doesn’t support a direct press, Opensky pauses.
+With **Share button names** on, your AI can pick a control directly from the current picture's list. Opensky checks the same control in the same window and asks as usual. If a button chosen this way doesn't support a direct press, Opensky pauses. When focus bounds are available, the list also tells the AI where the foreground window sits in the 0–1000 grid, so it can keep a click inside that window before typing.
 
 When checking whether a maximized window fits on the shared screen, Opensky can leave out an invisible resize border that Windows identifies. More than half of the visible window and the whole box receiving the keys must be on that screen.
 

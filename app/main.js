@@ -134,6 +134,7 @@ const {
 const browser = createBrowser();
 const { Guard, needsReview, needsFocus } = require("./controls/guard");
 const { bindScreen, jpeg, compositorDetail } = require("./controls/detail");
+const { annotateScreenshot } = require("./controls/grid");
 const { Answer } = require("./controls/answer");
 const {
   frontApp,
@@ -3185,6 +3186,8 @@ function connect() {
         }
       : {}),
     speed: config.speed,
+    annotate: (url, closeUp) =>
+      annotateScreenshot(url, nativeImage, closeUp ? 90 : 82),
     selected: (model) => {
       chosen = model;
       refreshSettings();

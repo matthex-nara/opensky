@@ -36,6 +36,32 @@ test("null or non-JSON gateway responses report clean provider errors", async ()
   assert.equal(errors[1], "Invalid response from Custom gateway.");
 });
 
+test("an optional annotate callback labels the screenshot sent to the model", async () => {
+  const sent = [],
+    answers = [],
+    calls = [];
+  const client = makeClient(async (_, { body }) => {
+    sent.push(JSON.parse(body));
+    return Response.json({
+      choices: [{ message: { role: "assistant", content: "Done." } }],
+    });
+  }, []);
+  client.done = (text) => answers.push(text);
+  client.annotate = (url, closeUp) => {
+    calls.push({ url, closeUp });
+    return url + "#grid";
+  };
+  await client.ask("What is on screen?");
+  const image = sent[0].messages
+    .at(-1)
+    .content.find((part) => part.type === "image_url").image_url.url;
+  assert.equal(image, "data:image/jpeg;base64,AA==#grid");
+  assert.deepEqual(calls, [
+    { url: "data:image/jpeg;base64,AA==", closeUp: false },
+  ]);
+  assert.deepEqual(answers, ["Done."]);
+});
+
 test("a correction arrives with the request it interrupts", async () => {
   const errors = [],
     answers = [],

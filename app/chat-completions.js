@@ -175,7 +175,11 @@ class ChatCompletions {
           this.status("Looking…");
           const shot = await view.read(() => !turn.signal.aborted, box);
           if (turn.signal.aborted) return;
-          const { image: url, hint, prompt: mode } = shot;
+          const { image: raw, hint, prompt: mode } = shot;
+          const url =
+            typeof this.annotate === "function"
+              ? this.annotate(raw, !!box) || raw
+              : raw;
           const content = [
             i
               ? {

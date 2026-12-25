@@ -588,7 +588,17 @@ class Guard {
     )
       return "";
     capture.refs = new Map();
-    return hints(controls, capture.refs, { buttonsOnly: this.scope?.active });
+    const focused = await Promise.resolve(current.focus).catch(() => null);
+    if (
+      this.observation !== current ||
+      capture !== this.capture ||
+      capture.used
+    )
+      return "";
+    return hints(controls, capture.refs, {
+      buttonsOnly: this.scope?.active,
+      activeWindow: focused?.frame ?? null,
+    });
   }
   // The connector keeps this closure locally alongside the pending model
   // response. Two identical images are still two separate observations.
